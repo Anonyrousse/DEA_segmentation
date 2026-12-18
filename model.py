@@ -27,7 +27,11 @@ from torch.utils.data import Dataset, DataLoader
 from torchvision import transforms
 from torchvision.transforms import InterpolationMode
 
+path = 'BCCD Dataset with mask' 
+LEARNING_RATE = 3e-4
+BATCH_SIZE = 8
 
+EPOCHS = 10
 
 class UNet(nn.Module):
 
@@ -113,3 +117,45 @@ class UpSample(nn.Module):
         x = torch.cat([x1, x2], dim=1)
 
         return self.conv(x)
+
+class BloodCellDataset(Dataset):
+    def __init__(self, root_path, split="train", limit=None):
+        img_dir = os.path.join(root_path, split, "original")
+        mask_dir = os.path.join(root_path, split, "mask")
+
+        self.images = sorted([os.path.join(img_dir, i) for i in os.listdir(img_dir)])[:limit]
+        self.masks = sorted([os.path.join(mask_dir, i) for i in os.listdir(mask_dir)])[:limit]
+
+        self.img_transform = transforms.Compose([
+            transforms.Resize((180, 180)),
+            transforms.ToTensor(),
+        ])
+        self.mask_transform = transforms.Compose([
+            transforms.Resize((180, 180), interpolation=InterpolationMode.NEAREST),
+            transforms.ToTensor(),
+            transforms.Lambda(lambda x: (x > 0.5).float()) #binariser le masque de segmentation 
+        ])
+
+    def __getitem__(self, index):
+        img = Image.open(self.images[index]).convert("RGB")
+        mask = Image.open(self.masks[index]).convert("L")
+        return self.img_transform(img), self.mask_transform(mask)
+
+    def __len__(self):
+        return len(self.images)
+
+
+
+train_dataset = BloodCellDataset(root_path=path, split="train")
+test_dataset = BloodCellDataset(root_path=path, split="test")
+generator = torch.Generator().manual_seed(25)
+train_dataset, val_dataset = random_split(train_dataset, [0.9, 0.1], generator=generator)
+
+train_loader = DataLoader(train_dataset, batch_size=8, shuffle=True)
+test_loader = DataLoader(test_dataset, batch_size=8, shuffle=False)
+
+test_dataloader = DataLoader(dataset=test_dataset,
+                            num_workers=0, pin_memory=False,
+                            batch_size=BATCH_SIZE,
+                            shuffle=True)
+

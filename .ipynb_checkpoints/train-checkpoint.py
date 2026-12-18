@@ -28,6 +28,8 @@ from PIL import Image
 from torch.utils.data import Dataset, DataLoader
 from torchvision import transforms
 from torchvision.transforms import InterpolationMode
+from model import UNet
+from utils import dice_coefficient, BloodCellDataset, path
 
 #__________________________ ptrouver fichiers _______________________
 
@@ -325,3 +327,33 @@ for epoch in tqdm(range(EPOCHS)):
 save_dir = "/net/travail/eturck/DAE_marie/checkpoints"
 os.makedirs(save_dir, exist_ok=True)
 torch.save(model.state_dict(), os.path.join(save_dir, "my_checkpoint.pth"))
+
+
+epochs_list = list(range(1, EPOCHS + 1))
+
+plt.figure(figsize=(12, 5))
+plt.subplot(1, 2, 1)
+plt.plot(epochs_list, train_losses, label='Training Loss')
+plt.plot(epochs_list, val_losses, label='Validation Loss')
+plt.xticks(ticks=list(range(1, EPOCHS + 1, 1))) 
+plt.title('Loss over epochs')
+plt.xlabel('Epochs')
+plt.ylabel('Loss')
+plt.grid()
+plt.tight_layout()
+
+plt.legend()
+
+
+plt.subplot(1, 2, 2)
+plt.plot(epochs_list, train_dcs, label='Training DICE')
+plt.plot(epochs_list, val_dcs, label='Validation DICE')
+plt.xticks(ticks=list(range(1, EPOCHS + 1, 1)))  
+plt.title('DICE Coefficient over epochs')
+plt.xlabel('Epochs')
+plt.ylabel('DICE')
+plt.grid()
+plt.legend()
+
+plt.tight_layout()
+plt.show()
