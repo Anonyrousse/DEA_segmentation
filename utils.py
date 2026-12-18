@@ -20,11 +20,6 @@ from torchvision.transforms import InterpolationMode
 
 import torch
 
-import importlib
-import model
-
-importlib.reload(model)
-
 path = 'BCCD Dataset with mask' 
 
 

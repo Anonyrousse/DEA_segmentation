@@ -28,7 +28,7 @@ from PIL import Image
 from torch.utils.data import Dataset, DataLoader
 from torchvision import transforms
 from torchvision.transforms import InterpolationMode
-from model import UNet, EPOCHS
+from model import UNet, EPOCHS, BloodCellDataset
 
 #__________________________ trouver fichiers _______________________
 
@@ -217,7 +217,7 @@ for epoch in tqdm(range(EPOCHS)):
     print("-" * 30)
 
 # Saving the model
-save_dir = "/net/travail/eturck/DAE_marie/checkpoints"
+save_dir = "../checkpoints"
 os.makedirs(save_dir, exist_ok=True)
 torch.save(model.state_dict(), os.path.join(save_dir, "my_checkpoint.pth"))
 
